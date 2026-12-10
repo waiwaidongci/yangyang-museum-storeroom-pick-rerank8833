@@ -1,0 +1,141 @@
+@base = http://127.0.0.1:19908
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/stage-storeroom-transfers
+Content-Type: application/json
+
+{
+  "feed": "morning-sheet",
+  "rows": [
+    {
+      "id": "archive-old-a",
+      "origin": "bay-a",
+      "corridors": [
+        "east-turn"
+      ],
+      "ready_at": 1796760360,
+      "deadline": 1796765400,
+      "duration": 240,
+      "priority": 6,
+      "boxes": 3
+    },
+    {
+      "id": "archive-old-b",
+      "origin": "bay-a",
+      "corridors": [
+        "east-turn"
+      ],
+      "ready_at": 1796760360,
+      "deadline": 1796765400,
+      "duration": 240,
+      "priority": 6,
+      "boxes": 3
+    },
+    {
+      "id": "crates-west",
+      "origin": "bay-a",
+      "corridors": [
+        "west-turn"
+      ],
+      "ready_at": 1796760360,
+      "deadline": 1796765400,
+      "duration": 240,
+      "priority": 9,
+      "boxes": 3
+    },
+    {
+      "id": "crates-north",
+      "origin": "bay-a",
+      "corridors": [
+        "north-turn"
+      ],
+      "ready_at": 1796760360,
+      "deadline": 1796765400,
+      "duration": 240,
+      "priority": 8,
+      "boxes": 3
+    },
+    {
+      "id": "box-dirty",
+      "origin": "bay-a",
+      "corridors": [
+        "east-turn"
+      ],
+      "ready_at": 1796760360,
+      "deadline": 1796765400,
+      "duration": 8000,
+      "priority": 6,
+      "boxes": 3
+    }
+  ]
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/publish-storeroom-pick-catalog
+Content-Type: application/json
+
+{
+  "feed": "morning-sheet",
+  "expected_version": 0,
+  "reason": "核对过的交班清单"
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/measure-storeroom-path-locks
+Content-Type: application/json
+
+{
+  "stream": "operator-round",
+  "inventory_version": 1,
+  "revision": 1,
+  "observed_at": 1796760000,
+  "measurements": [
+    {
+      "event": "past-a",
+      "task": "archive-old-a",
+      "corridors": [
+        "east-turn"
+      ],
+      "start_at": 1796760400,
+      "end_at": 1796760640,
+      "boxes": 3
+    },
+    {
+      "event": "past-b",
+      "task": "archive-old-b",
+      "corridors": [
+        "east-turn"
+      ],
+      "start_at": 1796760640,
+      "end_at": 1796760880,
+      "boxes": 3
+    }
+  ]
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/rerank-storeroom-picks
+Content-Type: application/json
+
+{
+  "request_id": "original-plan",
+  "stream": "operator-round",
+  "origin": "bay-a",
+  "at": 1796761000,
+  "minutes": 60,
+  "concurrency": 2
+}
